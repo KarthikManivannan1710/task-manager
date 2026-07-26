@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager – Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">✅ TaskFlow</span>
+  </nav>
+
+  <!-- Auth Wrapper -->
+  <div class="auth-wrapper">
+    <div class="auth-box">
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="showTab('login')">Login</button>
+        <button class="tab-btn"        id="tabRegister" onclick="showTab('register')">Register</button>
+      </div>
+
+      <!-- ── LOGIN FORM ── -->
+      <div id="loginSection">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to manage your tasks.</p>
+
+        <div id="loginMsg" class="msg"></div>
+
+        <label for="loginUsername">Username</label>
+        <input
+          type="text"
+          id="loginUsername"
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+
+        <label for="loginPassword">Password</label>
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+
+        <button class="btn full-btn" id="loginBtn" onclick="handleLogin()">Login</button>
+
+        <!-- Demo accounts shortcut -->
+        <div class="demo-accounts">
+          <p>Try a demo account:</p>
+          <button class="demo-btn" onclick="fillDemo('admin','admin123')">admin / admin123</button>
+          <button class="demo-btn" onclick="fillDemo('user','user123')">user / user123</button>
+        </div>
+
+        <p class="switch-text">
+          Don't have an account?
+          <span onclick="showTab('register')">Register here</span>
+        </p>
+      </div>
+
+      <!-- ── REGISTER FORM ── -->
+      <div id="registerSection" style="display:none;">
+        <h2>Create an account</h2>
+        <p class="auth-sub">Start organising your tasks today.</p>
+
+        <div id="registerMsg" class="msg"></div>
+
+        <label for="regUsername">Username</label>
+        <input
+          type="text"
+          id="regUsername"
+          placeholder="Choose a username"
+          autocomplete="username"
+        />
+
+        <label for="regPassword">Password</label>
+        <input
+          type="password"
+          id="regPassword"
+          placeholder="Choose a password"
+          autocomplete="new-password"
+        />
+
+        <label for="regConfirm">Confirm Password</label>
+        <input
+          type="password"
+          id="regConfirm"
+          placeholder="Repeat your password"
+          autocomplete="new-password"
+        />
+
+        <button class="btn full-btn" id="registerBtn" onclick="handleRegister()">Create Account</button>
+
+        <p class="switch-text">
+          Already have an account?
+          <span onclick="showTab('login')">Login here</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 TaskFlow &mdash; Stay organised, stay ahead.
+  </footer>
+
+  <script>
+    // ── Redirect if already logged in ──────────────────────
+    if (localStorage.getItem('token')) {
+      window.location.href = 'index.html';
+    }
+
+    // ── Tab toggling ───────────────────────────────────────
+    function showTab(tab) {
+      const isLogin = tab === 'login';
+
+      document.getElementById('loginSection').style.display    = isLogin ? 'block' : 'none';
+      document.getElementById('registerSection').style.display = isLogin ? 'none'  : 'block';
+
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+
+      // Clear messages when switching
+      clearMsg('loginMsg');
+      clearMsg('registerMsg');
+    }
+
+    // ── Message helpers ────────────────────────────────────
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + type;
+    }
+
+    function clearMsg(id) {
+      const el = document.getElementById(id);
+      el.textContent = '';
+      el.className = 'msg';
+    }
+
+    // ── Fill demo credentials ──────────────────────────────
+    function fillDemo(username, password) {
+      document.getElementById('loginUsername').value = username;
+      document.getElementById('loginPassword').value = password;
+      clearMsg('loginMsg');
+    }
+
+    // ── Login handler ──────────────────────────────────────
+    async function handleLogin() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username || !password) {
+        showMsg('loginMsg', 'Please enter your username and password.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('loginBtn');
+      btn.textContent = 'Logging in…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMsg('loginMsg', data.error || 'Login failed. Try again.', 'error');
+          return;
+        }
+
+        // Save credentials to localStorage
+        localStorage.setItem('token',    data.token);
+        localStorage.setItem('username', data.username);
+
+        // Redirect to dashboard
+        window.location.href = 'index.html';
+
+      } catch (err) {
+        showMsg('loginMsg', 'Network error. Is the server running?', 'error');
+      } finally {
+        btn.textContent = 'Login';
+        btn.disabled = false;
+      }
+    }
+
+    // ── Register handler ───────────────────────────────────
+    async function handleRegister() {
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm  = document.getElementById('regConfirm').value;
+
+      if (!username || !password || !confirm) {
+        showMsg('registerMsg', 'Please fill in all fields.', 'error');
+        return;
+      }
+
+      if (password !== confirm) {
+        showMsg('registerMsg', 'Passwords do not match.', 'error');
+        return;
+      }
+
+      if (password.length < 4) {
+        showMsg('registerMsg', 'Password must be at least 4 characters.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('registerBtn');
+      btn.textContent = 'Creating account…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMsg('registerMsg', data.error || 'Registration failed.', 'error');
+          return;
+        }
+
+        // Success: switch to login with a success message
+        showTab('login');
+        showMsg('loginMsg', 'Account created! You can now log in.', 'success');
+        document.getElementById('loginUsername').value = username;
+
+      } catch (err) {
+        showMsg('registerMsg', 'Network error. Is the server running?', 'error');
+      } finally {
+        btn.textContent = 'Create Account';
+        btn.disabled = false;
+      }
+    }
+
+    // ── Allow Enter key to submit ──────────────────────────
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      const loginVisible = document.getElementById('loginSection').style.display !== 'none';
+      if (loginVisible) {
+        handleLogin();
+      } else {
+        handleRegister();
+      }
+    });
+  </script>
+
+</body>
+</html>

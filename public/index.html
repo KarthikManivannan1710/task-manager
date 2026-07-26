@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager – Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">✅ TaskFlow</span>
+    <div class="nav-links">
+      <span id="navUser">👤 Guest</span>
+      <button id="logoutBtn" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <h1>My Tasks</h1>
+    <p>Track, manage and complete your tasks.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-card total">
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card todo">
+        <div class="stat-number" id="statTodo">0</div>
+        <div class="stat-label">To Do</div>
+      </div>
+      <div class="stat-card progress">
+        <div class="stat-number" id="statProgress">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card done">
+        <div class="stat-number" id="statDone">0</div>
+        <div class="stat-label">Done</div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="🔍 Search tasks by title or description…"
+        oninput="applyFilters()"
+      />
+      <select id="filterStatus" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="Todo">To Do</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Done">Done</option>
+      </select>
+      <select id="filterPriority" onchange="applyFilters()">
+        <option value="">All Priorities</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <button class="btn" onclick="window.location.href='task.html'">+ New Task</button>
+    </div>
+
+    <!-- Task List -->
+    <div class="tasks-grid" id="taskList">
+      <!-- Cards injected by app.js -->
+    </div>
+
+  </div>
+
+  <footer>&copy; 2025 TaskFlow &mdash; Stay organised, stay ahead.</footer>
+
+  <script src="app.js"></script>
+
+</body>
+</html>

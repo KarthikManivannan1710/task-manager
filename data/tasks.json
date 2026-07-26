@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1",
+    "userId": "2",
+    "title": "Buy groceries",
+    "description": "Milk, eggs, bread, butter",
+    "priority": "Medium",
+    "status": "Todo",
+    "dueDate": "2025-08-01",
+    "createdAt": "2026-07-25T18:08:50.834Z"
+  },
+  {
+    "id": "2",
+    "userId": "2",
+    "title": "Complete project report",
+    "description": "Write the final internship project report",
+    "priority": "High",
+    "status": "In Progress",
+    "dueDate": "2025-07-30",
+    "createdAt": "2026-07-25T18:08:50.834Z"
+  }
+]
